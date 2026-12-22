@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pranav Joshi Portfolio</title>
+<style>
+  @page { size: Letter; margin: 0.65in 0.75in; }
+  :root { --ink:#222; --muted:#666; --accent:#1f3f73; --rule:#d5d9e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); background:#fff; font-family:Georgia,"Times New Roman",serif; font-size:10.8pt; line-height:1.45; }
+  header { margin-bottom:6px; }
+  header h1 { font-size:20pt; margin:0; font-weight:normal; }
+  header .contact { font-size:9.5pt; color:var(--muted); margin-top:2px; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  header .contact a { color:#2a5db0; text-decoration:none; }
+  hr.top { border:0; border-top:1px solid var(--rule); margin:8px 0 10px; }
+  p { margin:0 0 8px; }
+  section.project { break-before:page; }
+  section.project.first { break-before:auto; margin-top:16px; }
+  section.project h2 { color:var(--accent); font-size:14pt; font-weight:normal; margin:0 0 1px; }
+  .meta { color:var(--muted); font-size:9.3pt; margin:0 0 8px; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  .meta a { color:#2a5db0; text-decoration:none; }
+  h3 { font-size:10.8pt; margin:10px 0 3px; }
+  ul { margin:2px 0 8px; padding-left:18px; }
+  li { margin:0 0 3px; }
+  figure { margin:10px 0 0; break-inside:avoid; }
+  figure img { width:100%; display:block; }
+  figcaption { font-size:9pt; color:#444; margin-top:4px; }
+  code { font-family:Menlo,Consolas,monospace; font-size:9pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pranav Joshi</h1>
+  <div class="contact">905-749-1008 | pranavj135@gmail.com | <a href="https://www.linkedin.com/in/pranav-joshi-479040272/">LinkedIn</a> | <a href="https://github.com/Pranav9786">GitHub</a></div>
+</header>
+<hr class="top">
+
+<p>I'm in a dual degree at Western, Electrical Engineering and AI Systems Engineering, and I graduate in April 2028. I just finished a 16-month co-op at the IESO, where I worked on Ontario's grid model and the live data coming in from stations. These are a few things I've worked on, at work, in school and on my own.</p>
+
+<!-- ============ 1. FAST LAB ============ -->
+<section class="project first">
+  <h2>Solar backflow protection and a floating solar array</h2>
+  <div class="meta">FAST Lab, Western University | Summer research intern | April to August 2024</div>
+
+  <p>The summer after my second year I worked in Dr. Pearce's FAST lab. I had two main things going on: a Simulink model of a home solar system, and hands-on work on the floating solar array the lab was building.</p>
+
+  <h3>The Simulink model</h3>
+  <p>The question was how to stop a home solar system from pushing extra power back into the grid. I modelled a normal house supply, 120/240 V split phase coming off a 75 kVA transformer, with a solar array and inverter feeding it. On each of the two phases I put a mosfet that looked at the voltage and switched when it went above 169.3 V, which is the peak of a 120 V wave.</p>
+  <p>I ran 10 cases with different sunlight levels and loads and sent the numbers to Dr. Pearce. Both legs stayed right around 120 V, so at the time I thought it was working.</p>
+
+  <h3>Going back to it in 2026</h3>
+  <p>This year I rebuilt the model in the newest version of MATLAB. It matched my old numbers (27.09 A vs 27.05 A), but it also showed the switch never actually stopped the backflow. The grid is so stiff that 5 kW flowing back only moves the house voltage from 120.1 V to 120.4 V, so voltage was the wrong thing to watch. A single mosfet also can't block AC, because its body diode always lets current through one way.</p>
+  <p>So I changed it to:</p>
+  <ul>
+    <li>use two mosfets back to back on each leg, so current is blocked both ways</li>
+    <li>watch power (voltage times current, averaged over one cycle) and trip when more than 50 W is going back to the grid</li>
+    <li>wait for the current to hit zero before opening, which brought the switching spike down from 3,600 V to 400 V</li>
+    <li>shut off the inverter when it trips, so the house doesn't keep running on its own</li>
+  </ul>
+  <p>Now the backflow goes from 5.1 kW to 0 W. It catches it 34 ms after it starts, and the switches open 2.7 ms after that. When the house is pulling power from the grid normally, it doesn't trip.</p>
+
+  <h3>The floating solar array</h3>
+  <p>The lab launched a 7 kW floating solar array that powers an electrolyser making green hydrogen. I assembled and installed the bubbler system that sits under the panels and keeps the water from freezing. I also helped install the power house: the inverters, MPPT charge controllers, fuses, bus bar and battery. That part was a lot of wire cutters, strippers, crimpers, multimeters and power tools. I also helped run some agrivoltaics experiments and fixed the test rigs when they broke.</p>
+
+  <h3>What I took from it</h3>
+  <p>I learned how a house's power system actually fits together, from the transformer down to the inverters and batteries, and how control logic sits on top of it. Going back to the model also taught me that protection is only as good as what it measures. Mine looked fine on paper, but it was watching voltage when it should have been watching power.</p>
+
+  <figure><img src="photos/fast_simulink_protection.png" alt="Simulink model with the two mosfet backflow switches"><figcaption>My original Simulink model (screenshot from the email I sent Dr. Pearce). The two mosfets are on the right, one on each phase.</figcaption></figure>
+  <figure style="display:grid;grid-template-columns:2.2in 1in 1fr;gap:12px;align-items:end"><img src="photos/fast_floating_pv_array.jpg" style="height:1.75in;object-fit:cover;object-position:center 62%" alt="Floating solar array on the pond"><img src="photos/fast_power_house.jpg" style="height:1.75in;width:1in;object-fit:cover" alt="Power house with inverters, charge controllers, fuses, bus bar and battery"><figcaption>The floating array on the pond, and the power house I helped install.</figcaption></figure>
+  <figure><img src="img/fast_reverse_power.png" style="width:78%;margin:0 auto" alt="Power to grid, current and house voltage with and without the new protection"><figcaption>Before and after the redesign. Orange is the old setup and blue is the new one. Power going back to the grid (top) drops to zero, the current (middle) stops, and the house voltage (bottom) dies out once the switches open.</figcaption></figure>
+</section>
+
+<!-- ============ 2. IESO ============ -->
+<section class="project">
+  <h2>Grid model and telemetry at the IESO</h2>
+  <div class="meta">Independent Electricity System Operator, Mississauga | Power System Model Technologist (co-op) | May 2025 to August 2026</div>
+
+  <p>The IESO runs Ontario's power grid and electricity market. To do that, the control room needs a model of the grid that matches what's actually out there, and live data (telemetry) from every station that they can trust. My job for 16 months was keeping both of those right.</p>
+
+  <h3>What I worked on</h3>
+  <ul>
+    <li>Updated the grid model's topology and databases using SCADA software and SQL. When facilities changed, I added, deleted and reconfigured telemetry points.</li>
+    <li>Fixed live telemetry problems with generators, transmitters and distributors. The data came in over DNP3, ICCP and direct SCADA links, and I'd trace each problem back to where it started.</li>
+    <li>Built displays in Java (Swing) for the dispatch scheduling software, so operators could see the market scheduling data.</li>
+    <li>Wrote a proof-of-concept Python script that compared model files before and after each update and flagged what changed. The team had been checking this by hand. I built and tested it, but it wasn't put into use.</li>
+  </ul>
+
+  <h3>One problem I worked on</h3>
+  <p>A station's transformer tap position was showing 0. First we checked that the connection was actually up, and it was. While troubleshooting, we found the site was sending us its raw bit value without scaling it. I got on a call with the site and coordinated with the IESO control room to do live testing. We recorded what each input at the site showed up as on our end, and used that to work out how they should be scaling their values.</p>
+
+  <h3>What I took from it</h3>
+  <p>I learned how telemetry gets from a device in the field to an operator's screen: the equipment at the site, the communication protocols like DNP3 and ICCP, and the scaling along the way. When something looks wrong, I learned to check it one layer at a time instead of guessing. I also got a lot better at talking to people outside my team, since fixing one point could mean coordinating the site, the control room and my own team at once.</p>
+</section>
+
+<!-- ============ 3. RISC-V ============ -->
+<section class="project">
+  <h2>A RISC-V CPU from scratch</h2>
+  <div class="meta">Personal project | 2026 | <a href="https://github.com/Pranav9786/riscv-cpu">github.com/Pranav9786/riscv-cpu</a></div>
+
+  <p>I wanted to understand how a processor actually works, so I built a simple one. It's a single-cycle RV32I CPU written in SystemVerilog, simulated in Verilator.</p>
+
+  <h3>How I built it</h3>
+  <p>I wrote it one piece at a time: the ALU, register file, instruction and data memory, control unit and immediate generator. Each piece got its own C++ testbench before I moved on. Then I put it all together and wrote a small program to run on it: add, subtract, store, load, a branch and a jump. The test checks the registers after each instruction. Make builds and runs everything, and it's all on GitHub.</p>
+
+  <h3>The bugs</h3>
+  <p>Every module passed its own tests, but once the full program ran branches and jumps, two things broke:</p>
+  <ul>
+    <li>Branches were going twice as far as they should. The immediate generator already adds the zero bit at the end of the offset, and I was shifting it left again in the PC logic.</li>
+    <li>JAL jumped to the right place but never saved the return address.</li>
+  </ul>
+  <p>I fixed both and added test cases for them. All 10 register checks pass now.</p>
+
+  <h3>What I took from it</h3>
+  <p>Passing each module's tests doesn't mean the whole thing works. Both bugs were in how one block handed data to another, so now I test the full design, not just the pieces.</p>
+
+  <figure><img src="img/riscv_waveform.png" alt="RISC-V CPU simulation waveform">
+    <figcaption>The test program running. The <code>beq</code> jumps the PC from 24 to 32 and skips an instruction, and the <code>jal</code> at 36 jumps to 44 and saves the return address.</figcaption></figure>
+</section>
+
+<!-- ============ 4. HAR ============ -->
+<section class="project">
+  <h2>Recognizing activities from phone sensors</h2>
+  <div class="meta">AISE 4010 group project, Western | Fall 2026 | team of four | <a href="https://github.com/Pranav9786/Human-Activity-Recognition">github.com/Pranav9786/Human-Activity-Recognition</a></div>
+
+  <p>For our deep learning course, my group trained models to tell what someone is doing (walking, going up or down stairs, sitting, standing or lying down) from the accelerometer and gyroscope in a phone on their waist. The four of us worked on every part together.</p>
+
+  <h3>What we did</h3>
+  <ul>
+    <li>Tried seven kinds of models in PyTorch (MLP, CNN, RNN, LSTM, GRU, TCN and a Transformer), all trained the same way so the comparison was fair.</li>
+    <li>Split the data by person, so the people we tested on were never seen in training. We only ran the test set once, after we'd picked the final model.</li>
+    <li>Tuned them with grid search and Optuna, which ended up being 315 training runs.</li>
+    <li>Added noise and removed the gyroscope to see which models held up.</li>
+  </ul>
+  <p>Our final model was a CNN. It got 90.2% accuracy on 9 people it had never seen. With a lot of noise added it still got 89.7%, while a simpler logistic regression model dropped to 59.7%.</p>
+
+  <h3>What I took from it</h3>
+  <p>The biggest thing was how easy it is to fool yourself. When we split the data randomly instead of by person, the same random forest model scored 97.8% instead of 89.0%. Each window overlaps half of the next one, and people move in their own way, so a random split basically lets the model see the answers. I also learned an average can hide a lot. Our model averaged 90%, but for one person it only got 59%.</p>
+
+  <figure><img src="img/fig14_confusion_test.png" alt="Confusion matrix" style="width:85%;margin:0 auto"><figcaption>Where the final model got it right and wrong on the test set. Most of the mistakes are sitting vs standing, which only look different by a few degrees of phone tilt.</figcaption></figure>
+</section>
+
+</body>
+</html>
